@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MP3 → SRT online (magyar, szavankénti időzítés)</title>
+<title>MP3 → SRT online (magyar/angol, szavankénti időzítés)</title>
 <style>
   :root{
     --bg:#f5f6f8; --card:#fff; --text:#1c1f26; --muted:#667085; --line:#e3e6ec;
@@ -53,7 +53,7 @@
 </head>
 <body>
 <main>
-  <h1>MP3 → SRT <span style="color:var(--accent)">·</span> online, magyar, szavankénti időzítés</h1>
+  <h1>MP3 → SRT <span style="color:var(--accent)">·</span> online, magyar/angol, szavankénti időzítés</h1>
   <p class="sub">Nagy Whisper modell online szolgáltatón keresztül. Sokkal pontosabb, mint a böngészőben futó változat.</p>
 
   <section class="card">
@@ -81,6 +81,14 @@
       <div>
         <label for="file">MP3 (vagy más hangfájl, max. 25 MB)</label>
         <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+      </div>
+      <div>
+        <label for="lang">A hanganyag nyelve</label>
+        <select id="lang">
+          <option value="hu" selected>Magyar</option>
+          <option value="en">Angol</option>
+          <option value="">Automatikus felismerés</option>
+        </select>
       </div>
     </div>
     <div style="margin-top:14px">
@@ -169,6 +177,8 @@ function loadKey() {
 $('provider').addEventListener('change', loadKey);
 loadKey();
 try { const p = localStorage.getItem('srt_prompt'); if (p) $('prompt').value = p; } catch {}
+try { const l = localStorage.getItem('srt_lang'); if (l !== null && [...$('lang').options].some(o => o.value === l)) $('lang').value = l; } catch {}
+$('lang').addEventListener('change', () => { try { localStorage.setItem('srt_lang', $('lang').value); } catch {} });
 
 fileEl.addEventListener('change', () => {
   audioFile = fileEl.files[0] || null;
@@ -204,7 +214,8 @@ goBtn.addEventListener('click', async () => {
     const fd = new FormData();
     fd.append('file', audioFile, audioFile.name);
     fd.append('model', prov.model);
-    fd.append('language', 'hu');
+    const lang = $('lang').value;
+    if (lang) fd.append('language', lang);
     fd.append('response_format', 'verbose_json');
     fd.append('timestamp_granularities[]', 'word');
     fd.append('temperature', '0');
